@@ -6,7 +6,21 @@ Do máy tính Windows không có Xcode của Apple nên không thể biên dịc
 file .ipa tại máy. Dự án đã được cấu hình sẵn 2 cách xuất file .ipa:
 
 --------------------------------------------------------------------------------
-CÁCH 1: XUẤT .IPA MIỄN PHÍ 100% BẰNG GITHUB ACTIONS (KHÔNG CẦN APPLE DEVELOPER $99)
+CÁCH 1 (KHUYÊN DÙNG - NHANH NHẤT): CODEMAGIC MIỄN PHÍ 500 PHÚT MAC M2/THÁNG
+--------------------------------------------------------------------------------
+Tệp cấu hình đã tạo sẵn tại: codemagic.yaml
+
+Nếu GitHub Actions bị kẹt hàng đợi máy Mac 15 phút:
+1. Đẩy code (kèm codemagic.yaml) lên repo GitHub của bạn.
+2. Truy cập https://codemagic.io/signup -> bấm đăng nhập bằng tài khoản GitHub
+   (miễn phí 500 phút build macOS M2/tháng, không cần thẻ ngân hàng).
+3. Chọn repository "Gedwin" -> chọn "Select workflow from codemagic.yaml" ->
+   bấm "Start new build" (chọn workflow "Build QuyChung2Nguoi Unsigned IPA").
+4. Sau khoảng 5–8 phút build xong, bấm tải trực tiếp file
+   QuyChung2Nguoi-unsigned.ipa ở mục Artifacts trên Codemagic.
+
+--------------------------------------------------------------------------------
+CÁCH 2: XUẤT .IPA MIỄN PHÍ 100% BẰNG GITHUB ACTIONS
 --------------------------------------------------------------------------------
 Tệp workflow đã tạo sẵn tại: .github/workflows/build-ios-ipa.yml
 

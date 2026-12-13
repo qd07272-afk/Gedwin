@@ -1,0 +1,104 @@
+workflows:
+  ios-unsigned-ipa:
+    name: Build QuyChung2Nguoi Unsigned IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      node: latest
+      xcode: latest
+      cocoapods: default
+      vars:
+        EXPO_NO_TELEMETRY: '1'
+    scripts:
+      - name: Install npm dependencies
+        script: npm ci
+
+      - name: Run TypeScript check and unit tests
+        script: |
+          npx tsc --noEmit
+          npx vitest run
+
+      - name: Generate iOS native project (Expo Prebuild)
+        script: npx expo prebuild --platform ios --no-install --clean
+
+      - name: Patch Podfile to disable code signing on Pods & Resource Bundles
+        script: |
+          node -e '
+          const fs = require("fs");
+          const podfilePath = "ios/Podfile";
+          let content = fs.readFileSync(podfilePath, "utf8");
+          const snippet = `
+            installer.pods_project.targets.each do |target|
+              target.build_configurations.each do |config|
+                config.build_settings["CODE_SIGNING_ALLOWED"] = "NO"
+                config.build_settings["CODE_SIGNING_REQUIRED"] = "NO"
+                config.build_settings["CODE_SIGN_IDENTITY"] = ""
+                config.build_settings["EXPANDED_CODE_SIGN_IDENTITY"] = ""
+              end
+            end
+            if installer.respond_to?(:target_installation_results)
+              installer.target_installation_results.pod_target_installation_results.each do |_name, res|
+                res.resource_bundle_targets.each do |bundle_target|
+                  bundle_target.build_configurations.each do |config|
+                    config.build_settings["CODE_SIGNING_ALLOWED"] = "NO"
+                    config.build_settings["CODE_SIGNING_REQUIRED"] = "NO"
+                    config.build_settings["CODE_SIGN_IDENTITY"] = ""
+                  end
+                end
+              end
+            end
+          `;
+          if (content.includes("post_install do |installer|")) {
+            content = content.replace(
+              "post_install do |installer|",
+              "post_install do |installer|" + snippet
+            );
+          } else {
+            content += `\npost_install do |installer|${snippet}\nend\n`;
+          }
+          fs.writeFileSync(podfilePath, content, "utf8");
+          '
+
+      - name: Install CocoaPods
+        script: |
+          cd ios
+          pod install
+
+      - name: Build iOS Release app (unsigned)
+        script: |
+          cd ios
+          WORKSPACE=$(ls -d *.xcworkspace | head -n 1)
+          PROJECT=$(ls -d *.xcodeproj | head -n 1)
+          SCHEME=$(xcodebuild -list -json -project "$PROJECT" | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); const s=(d.project&&d.project.schemes)||[]; console.log(s.find(x=>!x.endsWith("Tests"))||s[0]||"");')
+          echo "Using workspace=$WORKSPACE project=$PROJECT scheme=$SCHEME"
+          xcodebuild \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Package QuyChung2Nguoi-unsigned.ipa
+        script: |
+          APP_PATH=$(find ios -name "*.app" -type d -not -path "*/Index.noindex/*" -not -path "*Tests.app" 2>/dev/null | head -n 1 || true)
+          if [ -z "$APP_PATH" ]; then
+            APP_PATH=$(find ~/Library/Developer/Xcode/DerivedData -name "*.app" -type d -not -path "*/Index.noindex/*" -not -path "*Tests.app" 2>/dev/null | head -n 1 || true)
+          fi
+          echo "Built app at: $APP_PATH"
+          if [ -z "$APP_PATH" ] || [ ! -d "$APP_PATH" ]; then
+            echo "ERROR: .app bundle not found"
+            exit 1
+          fi
+          rm -rf Payload QuyChung2Nguoi-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r -y QuyChung2Nguoi-unsigned.ipa Payload
+          ls -lh QuyChung2Nguoi-unsigned.ipa
+
+    artifacts:
+      - QuyChung2Nguoi-unsigned.ipa
