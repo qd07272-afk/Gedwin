@@ -6,14 +6,33 @@ on:
       - main
       - master
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'macOS Runner (đổi nếu hàng đợi bị đầy)'
+        required: true
+        default: 'macos-15-intel'
+        type: choice
+        options:
+          - macos-15-intel
+          - macos-26
+          - macos-15
 
 jobs:
   build-ios-ipa:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Select newest Xcode available
+        run: |
+          LATEST_XCODE=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$LATEST_XCODE" ]; then
+            echo "Switching Xcode to $LATEST_XCODE"
+            sudo xcode-select -s "$LATEST_XCODE/Contents/Developer"
+          fi
+          xcodebuild -version
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
