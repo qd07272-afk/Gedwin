@@ -99,8 +99,14 @@ jobs:
         working-directory: ios
         run: |
           WORKSPACE=$(ls -d *.xcworkspace | head -n 1)
-          SCHEME=$(xcodebuild -list -json -workspace "$WORKSPACE" | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); console.log(d.workspace.schemes[0]);')
-          echo "Using workspace=$WORKSPACE scheme=$SCHEME"
+          PROJECT=$(ls -d *.xcodeproj | head -n 1)
+          SCHEME=$(xcodebuild -list -json -project "$PROJECT" | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); const s=(d.project&&d.project.schemes)||[]; console.log(s.find(x=>!x.endsWith("Tests"))||s[0]||"");')
+          echo "Using workspace=$WORKSPACE project=$PROJECT scheme=$SCHEME"
+          if [ -z "$SCHEME" ]; then
+            echo "ERROR: Could not detect app scheme from $PROJECT"
+            xcodebuild -list -json -project "$PROJECT"
+            exit 1
+          fi
           xcodebuild \
             -workspace "$WORKSPACE" \
             -scheme "$SCHEME" \
@@ -112,6 +118,8 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             DEVELOPMENT_TEAM="" \
             build
+          echo "Products directory:"
+          ls -la build/Build/Products/Release-iphoneos || true
 
       - name: Package QuyChung2Nguoi-unsigned.ipa
         run: |
