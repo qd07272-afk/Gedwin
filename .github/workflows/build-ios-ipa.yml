@@ -115,10 +115,14 @@ jobs:
 
       - name: Package QuyChung2Nguoi-unsigned.ipa
         run: |
-          APP_PATH=$(ls -d ios/build/Build/Products/Release-iphoneos/*.app | head -n 1)
-          echo "Built app at: $APP_PATH"
+          APP_PATH=$(find ios -name "*.app" -type d -not -path "*/Index.noindex/*" -not -path "*Tests.app" 2>/dev/null | head -n 1 || true)
           if [ -z "$APP_PATH" ]; then
-            echo "ERROR: .app bundle not found"
+            APP_PATH=$(find ~/Library/Developer/Xcode/DerivedData -name "*.app" -type d -not -path "*/Index.noindex/*" -not -path "*Tests.app" 2>/dev/null | head -n 1 || true)
+          fi
+          echo "Built app at: $APP_PATH"
+          if [ -z "$APP_PATH" ] || [ ! -d "$APP_PATH" ]; then
+            echo "ERROR: .app bundle not found. Listing ios/build:"
+            find ios/build -maxdepth 5 2>/dev/null || true
             exit 1
           fi
           rm -rf Payload QuyChung2Nguoi-unsigned.ipa
