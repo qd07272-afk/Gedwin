@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "Quỹ Chung 2 Người",
+    "slug": "quy-chung-2-nguoi",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "quychung",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0B132B"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "vn.local.quychung2nguoi",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Ứng dụng cần quyền máy ảnh để chụp ảnh hóa đơn chi tiêu đính kèm giao dịch.",
+        "NSPhotoLibraryUsageDescription": "Ứng dụng cần quyền thư viện ảnh để chọn ảnh hóa đơn hoặc lưu báo cáo."
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Ứng dụng cần quyền thư viện ảnh để đính kèm hóa đơn chi tiêu.",
+          "cameraPermission": "Ứng dụng cần quyền máy ảnh để chụp hóa đơn chi tiêu."
+        }
+      ],
+      "expo-status-bar"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

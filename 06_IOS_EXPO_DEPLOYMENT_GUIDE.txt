@@ -1,0 +1,64 @@
+================================================================================
+06. HƯỚNG DẪN TRIỂN KHAI LÊN IPHONE (REACT NATIVE EXPO)
+================================================================================
+
+1. CHUẨN BỊ MÔI TRƯỜNG TRÊN MÁY TÍNH (WINDOWS HOẶC MACOS)
+--------------------------------------------------------------------------------
+- Cài đặt Node.js LTS (>= 20.x): https://nodejs.org/
+- Kiểm tra bằng terminal:
+  > node -v
+  > npm -v
+
+2. KHỞI TẠO DỰ ÁN & CÀI ĐẶT THƯ VIỆN
+--------------------------------------------------------------------------------
+Bước 1: Tạo dự án Expo TypeScript mới:
+  > npx create-expo-app@latest quy-chung-2-nguoi --template tabs
+  > cd quy-chung-2-nguoi
+
+Bước 2: Cài đặt đúng các gói tương thích với SDK Expo hiện tại:
+  > npx expo install expo-sqlite expo-secure-store expo-image-picker \
+      expo-image-manipulator expo-file-system expo-sharing expo-clipboard \
+      expo-haptics expo-linear-gradient expo-crypto react-native-svg \
+      @react-native-community/datetimepicker
+  > npm install zustand lucide-react-native
+  > npm install -D vitest
+
+Bước 3: Chép cấu hình `app.json`, `tsconfig.json` và mã nguồn trong tài liệu
+  `04_SOURCE_CODE_STRUCTURE_AND_CORE_MODULES.md` vào thư mục `src/` và `app/`.
+
+Bước 4: Kiểm tra kiểu TypeScript & chạy Unit Tests trước khi mở trên iPhone:
+  > npx tsc --noEmit
+  > npx vitest run
+
+3. CHẠY THỬ NGAY TRÊN IPHONE BẰNG EXPO GO (MIỄN PHÍ, KHÔNG CẦN MAC)
+--------------------------------------------------------------------------------
+1. Trên iPhone, mở App Store và tải ứng dụng "Expo Go" (miễn phí).
+2. Kết nối máy tính và iPhone vào cùng một mạng Wi-Fi.
+3. Tại thư mục dự án trên máy tính, chạy:
+   > npx expo start
+4. Mở Camera mặc định của iPhone (hoặc ứng dụng Expo Go), quét mã QR trên màn hình.
+5. Ứng dụng sẽ biên dịch và mở trực tiếp trên iPhone; dữ liệu SQLite lưu cục bộ
+   ngay trên iPhone của bạn.
+
+4. CÀI ĐẶT ĐỘC LẬP LÊN IPHONE KHÔNG CẦN EXPO GO (EAS BUILD - MIỄN PHÍ)
+--------------------------------------------------------------------------------
+Nếu muốn đóng gói thành ứng dụng riêng có biểu tượng trên màn hình chính iPhone:
+1. Tạo tài khoản Expo miễn phí tại https://expo.dev
+2. Cài EAS CLI:
+   > npm install -g eas-cli
+   > eas login
+3. Khởi tạo cấu hình build:
+   > eas build:configure
+4. Build file cài đặt iOS (yêu cầu tài khoản Apple Developer để cài trực tiếp
+   qua Ad-Hoc / TestFlight, hoặc dùng Expo Go ở Bước 3 hoàn toàn miễn phí):
+   > eas build --platform ios --profile preview
+
+5. CÁCH LẤY GEMINI API KEY MIỄN PHÍ CHO TÍNH NĂNG CHAT AI
+--------------------------------------------------------------------------------
+1. Truy cập https://aistudio.google.com/apikey bằng tài khoản Google.
+2. Nhấn "Create API key" -> Chọn dự án hoặc tạo mới -> Sao chép chuỗi khóa.
+3. Mở app "Quỹ Chung 2 Người" trên iPhone -> Vào tab "Cài đặt" -> Dán vào mục
+   "Gemini API Key" -> Nhấn "Kiểm tra kết nối".
+4. Chuyển sang tab "Chat AI" và bắt đầu nhắn tin ghi chép tự nhiên.
+
+================================================================================

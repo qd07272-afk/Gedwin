@@ -1,0 +1,59 @@
+================================================================================
+HƯỚNG DẪN XUẤT FILE .IPA VÀ CÀI ĐẶT ĐỘC LẬP LÊN IPHONE (KHÔNG CẦN LAPTOP)
+================================================================================
+
+Do máy tính Windows không có Xcode của Apple nên không thể biên dịch trực tiếp
+file .ipa tại máy. Dự án đã được cấu hình sẵn 2 cách xuất file .ipa:
+
+--------------------------------------------------------------------------------
+CÁCH 1: XUẤT .IPA MIỄN PHÍ 100% BẰNG GITHUB ACTIONS (KHÔNG CẦN APPLE DEVELOPER $99)
+--------------------------------------------------------------------------------
+Tệp workflow đã tạo sẵn tại: .github/workflows/build-ios-ipa.yml
+
+Bước 1: Đưa mã nguồn lên GitHub (có thể để Private Repo hoàn toàn miễn phí)
+  - Tạo 1 repository mới trên https://github.com (ví dụ: quy-chung-2-nguoi).
+  - Bỏ qua node_modules nhờ tệp .gitignore đã cấu hình sẵn.
+  - Cách 1a (dùng GitHub Desktop hoặc Git):
+      git init
+      git add .
+      git commit -m "Build iOS IPA"
+      git branch -M main
+      git remote add origin https://github.com/<USERNAME>/<REPO>.git
+      git push -u origin main
+  - Hoặc Cách 1b: Upload trực tiếp các thư mục/tệp (trừ node_modules và .expo)
+    lên GitHub bằng trình duyệt.
+
+Bước 2: Tải file .ipa từ GitHub Actions
+  - Mở repository trên GitHub -> vào tab "Actions".
+  - Workflow "Build iOS Unsigned IPA" sẽ tự chạy trên máy Mac ảo miễn phí của
+    GitHub (khoảng 10–15 phút; có thể bấm "Run workflow" bất kỳ lúc nào).
+  - Sau khi hiện dấu tích xanh, cuộn xuống mục "Artifacts" ở cuối trang -> tải
+    tệp "QuyChung2Nguoi-unsigned-ipa" và giải nén lấy file:
+    QuyChung2Nguoi-unsigned.ipa
+
+Bước 3: Cài file .ipa lên iPhone (chỉ dùng máy tính Windows 1 lần đầu)
+  - Khuyến nghị dùng SideStore (https://sidestore.io/) hoặc Sideloadly
+    (https://sideloadly.io/):
+    * Với Sideloadly (nhanh nhất từ Windows): cắm cáp iPhone vào Windows,
+      kéo thả QuyChung2Nguoi-unsigned.ipa vào, nhập Apple ID miễn phí để ký
+      và cài trực tiếp lên iPhone (lưu ý bật Chế độ nhà phát triển trong
+      Cài đặt -> Quyền riêng tư & Bảo mật trên iPhone).
+    * Với SideStore (tự gia hạn ngay trên iPhone qua Wi-Fi không cần laptop):
+      cài SideStore 1 lần đầu, sau đó mở file QuyChung2Nguoi-unsigned.ipa
+      ngay trong app SideStore trên iPhone.
+  - Khi cài xong, app "Quỹ Chung 2 Người" nằm độc lập ngoài màn hình chính,
+    tắt laptop vẫn dùng offline SQLite bình thường. (Với Apple ID miễn phí,
+    chứng chỉ cần bấm Refresh 7 ngày/lần trong SideStore).
+
+--------------------------------------------------------------------------------
+CÁCH 2: XUẤT .IPA & LINK TẢI TRỰC TIẾP SAFARI BẰNG EAS BUILD (CẦN APPLE DEVELOPER)
+--------------------------------------------------------------------------------
+Tệp cấu hình đã tạo sẵn tại: eas.json
+
+Nếu bạn có tài khoản Apple Developer ($99/năm):
+  1. npm install -g eas-cli
+  2. eas login
+  3. eas build --platform ios --profile preview
+  4. Sau khi build xong trên server Expo, mở đường link Expo trả về bằng
+     Safari trên iPhone để cài đặt trực tiếp (không hết hạn 7 ngày).
+================================================================================

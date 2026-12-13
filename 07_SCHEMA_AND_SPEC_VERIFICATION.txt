@@ -1,0 +1,65 @@
+================================================================================
+07. BIÊN BẢN KIỂM TRA CHÉO & XÁC NHẬN ĐỘ PHỦ YÊU CẦU
+================================================================================
+Ngày kiểm tra: 2026-12-03
+Tài liệu nguồn: prompt_app_qu_n_l_qu_2_ng_i.txt
+Thư mục dự án: c:\Users\Gedwin_\OneDrive\Documents\demo-landing-page
+
+1. DANH SÁCH TỆP KẾT QUẢ ĐÃ TẠO
+--------------------------------------------------------------------------------
+[x] 00_README_INDEX.md
+[x] 01_TECHNICAL_ARCHITECTURE.md
+[x] 02_DATABASE_SCHEMA_AND_ACCOUNTING.md
+[x] 03_UI_UX_AND_SCREEN_SPECS.md
+[x] 04_SOURCE_CODE_STRUCTURE_AND_CORE_MODULES.md
+[x] 04B_UI_STORE_AND_REPOSITORY_MODULES.md
+[x] 05_AI_PROMPT_SPEC_AND_TEST_CASES.md
+[x] 06_IOS_EXPO_DEPLOYMENT_GUIDE.txt
+[x] 07_SCHEMA_AND_SPEC_VERIFICATION.txt
+
+2. KIỂM TRA ĐỒNG BỘ LƯỢC ĐỒ SQLITE <-> TYPESCRIPT <-> NGHIỆP VỤ
+--------------------------------------------------------------------------------
+[x] Bảng `app_settings`:
+    - DDL (02_DATABASE_SCHEMA_AND_ACCOUNTING.md) khớp 100% với `schema.ts` & `settingsRepository.ts`.
+    - Singleton `id = 1`, mặc định `'Người A'`, `'Người B'`, ngưỡng `500000`, theme `'system'`, model `'gemini-2.5-flash'`.
+[x] Bảng `categories`:
+    - Đầy đủ 6 danh mục seed mặc định: Ăn uống, Đi chợ / Siêu thị, Tiền phòng, Điện nước, Đồ dùng gia đình, Khác.
+    - Unique partial index trên `lower(trim(name)) WHERE is_archived = 0`.
+    - Soft-archive tự động khi danh mục đã có giao dịch tham chiếu (`deleteOrArchiveCategory`).
+[x] Bảng `transactions`:
+    - Ràng buộc `CHECK` đảm bảo nhất quán giữa `tx_type`, `advance_mode`, `settlement_status`, `split_share_vnd`, `settled_at`.
+    - Số tiền `amount_vnd` lưu dạng `INTEGER > 0` (VNĐ đồng), không dùng số thực.
+[x] Bảng `audit_logs`:
+    - Ghi nhận bất biến `create`, `update`, `delete`, `reimburse`, `settle` kèm `before_json`, `after_json`, `summary_text`, `performed_at` trong cùng SQLite transaction.
+[x] Bảng `monthly_closings`:
+    - Lưu `opening_balance_vnd`, tổng nạp A/B, tổng chi quỹ, tổng đã hoàn, `closing_balance_vnd`, nợ quỹ A/B, bù trừ ròng `net_a_owes_b_vnd`, và `snapshot_json`.
+    - Khóa sửa/xóa giao dịch thuộc kỳ đã chốt (`assertNotInClosedPeriod`), vẫn cho phép hoàn/thanh toán các khoản `pending` vào kỳ hiện tại tại `settled_at`.
+
+3. KIỂM TRA ĐỘ PHỦ 100% YÊU CẦU TỪ TÀI LIỆU ĐẶC TẢ
+--------------------------------------------------------------------------------
+[x] 1. Nền tảng iOS React Native (Expo), lưu SQLite cục bộ, không đăng nhập, vào thẳng màn hình chính.
+[x] 2. Nghiệp vụ kết hợp 50/50:
+    - Nạp tiền vào quỹ chung -> cộng trực tiếp Số dư quỹ chung.
+    - Chi trực tiếp từ quỹ chung -> trừ trực tiếp Số dư quỹ chung.
+    - Ứng trước Hình thức 1 (Hoàn lại từ quỹ) -> "Quỹ đang nợ [Người ứng] [Số tiền]", nút "Đã hoàn" trừ quỹ tại `settled_at`.
+    - Ứng trước Hình thức 2 (Chia riêng 50/50) -> "[Người còn lại] cần trả [Người ứng] [50%]", tổng hợp bù trừ ròng, nút "Đã thanh toán".
+[x] 3.1. Nhập giao dịch thủ công nhanh: mệnh giá 20k/50k/100k/200k/500k + `+000`, format `150.000 ₫`, đính kèm & phóng to ảnh hóa đơn (`ReceiptViewerModal`).
+[x] 3.2. Khung Chat AI (Gemini API): lưu key trong iOS Keychain (`expo-secure-store`), hướng dẫn khi chưa có key, Preview Cards chỉnh sửa inline + nút "Xác nhận lưu".
+[x] 3.3. Quản lý danh mục chi tiêu: mặc định + thêm/sửa/xóa.
+[x] 3.4. Thống kê & Biểu đồ: lọc Tuần/Tháng, KPI tổng quan, Donut Chart danh mục, Trend Bar Chart theo thời gian, so sánh đóng góp A vs B.
+[x] 3.5. Nhật ký hoạt động (Audit Log): hiển thị rõ thời gian, trước & sau sửa, thông tin giao dịch bị xóa.
+[x] 3.6. Cảnh báo số dư quỹ thấp: cài đặt ngưỡng + banner nổi bật tại màn hình chính.
+[x] 3.7. Chốt sổ cuối tháng (mang số dư sang tháng mới + lưu lịch sử) & Xuất CSV/Excel + Tóm tắt Zalo/Messenger kèm nút "Sao chép nhanh".
+[x] 3.8. Cài đặt: đổi tên A/B, Light/Dark Mode, ngưỡng cảnh báo, Gemini API Key, danh mục.
+[x] 4. Giao diện Modern Banking iOS, bảng màu Light/Dark ngữ nghĩa (Xanh lá / Đỏ-Cam / Vàng hổ phách), 5 tab gọn gàng, thao tác 1 tay.
+
+4. LƯU Ý KIỂM TRA MÔI TRƯỜNG TẠI MÁY HIỆN TẠI
+--------------------------------------------------------------------------------
+- Máy tính hiện tại chưa cài Node.js / npm / Expo CLI nên các đoạn mã TypeScript/TSX và bộ test Vitest chưa được biên dịch thực thi tại chỗ; sau khi cài Node.js theo hướng dẫn tại `06_IOS_EXPO_DEPLOYMENT_GUIDE.txt`, chạy `npx tsc --noEmit` và `npx vitest run` để xác nhận lần cuối trước khi chạy trên Expo Go iPhone.
+- Đã kiểm tra và sửa trước lỗi tiềm ẩn múi giờ (UTC+7 vs UTC) trong `buildTrendBuckets` (`new Date(year, month + 1, 0).getDate()`), bỏ giới hạn 6 danh mục trên `AIPreviewCard`, và thêm chọn ngày giờ tương tác trên `QuickAddSheet`.
+
+5. QUY TẮC TRẢ LỜI
+--------------------------------------------------------------------------------
+- Theo yêu cầu cuối tệp đặc tả ("Không viết bất cứ điều gì vào khung trò chuyện. Hãy lưu mọi kết quả vào các tệp .md hoặc .txt trong thư mục dự án."), toàn bộ nội dung kỹ thuật và báo cáo đã được lưu đầy đủ vào thư mục dự án, không xuất nội dung báo cáo ra khung trò chuyện.
+
+================================================================================
